@@ -6,9 +6,8 @@ full, it can't make more swap, so it pauses apps and lists them in red. Activity
   1. Keeps disk room for swap. Below the disk target (default 30 GB free) it runs the official cleanup commands of
      uv, pip and npm, which delete only download caches those tools fetch again when needed. Nothing else
      is ever deleted. Turn it off with `monitored clean off`.
-  2. Stays quiet. Normal use shows nothing; actions go to `monitored status`. It speaks only when it cannot fix the
-     problem itself (under 10 GB free, or memory still critical 30 seconds after pausing): one notification banner
-     (no OK button), at most once every 6 hours per kind, naming the 3 biggest programs for memory.
+  2. Never shows anything on screen. Actions and warnings (under 10 GB free, or memory still critical 30 seconds
+     after pausing) go to `monitored status` only.
   3. Pauses before macOS does. When memory pressure turns critical (or warning with under 10 GB of disk, where swap
      cannot grow), it pauses the biggest program you are not using (SIGSTOP), 500 MB or more, scripts before apps,
      at most 3 at once. A paused program keeps all its work, stops taking more memory, and macOS compresses or swaps
@@ -94,11 +93,9 @@ def pname(cmd): return os.path.basename(cmd.split(" -")[0].split(" /")[0]).strip
 
 _warned = {}
 def notify(kind, msg, urgent=False):
-    """macOS notification banner, at most once per kind every 6 hours. Never a window with an OK button."""
+    """Logs a warning for `monitored status`, at most once per kind every 6 hours. Never shows anything on screen."""
     if now() - _warned.get(kind, 0) < WARN_EVERY: return False
     _warned[kind] = now(); jl(F_EVENTS, dict(t=int(now()), ev="warn", kind=kind, msg=msg))
-    if not os.environ.get("MONITORED_NO_BANNER"):
-        run(["/usr/bin/osascript", "-e", 'display notification %s with title "Activity Monitored"' % json.dumps(msg)])
     return True
 
 def protected():
