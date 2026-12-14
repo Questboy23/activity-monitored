@@ -228,7 +228,7 @@ def cmd_run(args):
             hot = 0
         if ok >= OK_TICKS and paused:  # normal for 30 seconds: resume the most recent one
             restore(max(paused, key=lambda k: paused[k]["t"]), "memory recovered"); ok = 0
-        last_mem = last_mem + 1 if (lvl >= 4 or (lvl >= 2 and sw > 0.9)) else 0
+        last_mem = last_mem + 1 if hot_now else 0  # swap 90% full is normal while the disk has room for swap to grow
         if last_mem >= 6:  # 30 seconds of real memory exhaustion
             top = sorted((dict(p, rss=max(p["rss"], footprint(p["pid"]))) for p in procs.values()), key=lambda p: -p["rss"])[:3]
             notify("memory", "Memory almost full even after pausing. Biggest: %s. Quit one." % ", ".join("%s %.1f GB" % (pname(p["cmd"]), p["rss"] / 1e9) for p in top), urgent=True)
